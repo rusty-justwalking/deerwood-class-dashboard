@@ -1,6 +1,6 @@
 # Spring 2027 acceptance and release runbook
 
-Status: **Production release authorized and resumed after security remediation**. Backup verification passed, RPC migration is applied, and final dependency audit/tests/build passed. Deployment and Spring activation are in progress. This document supersedes retention, separate-publication, migration-history and readiness recommendations in the earlier Development and Functional Validation reports. Those reports retain the evidence from their respective phases.
+Status: **Released to Production on December 29, 2026 UTC (December 28 local time). Spring 2027 is the active/default semester.** The completion section below supersedes the earlier in-progress and blocked-attempt notes.
 
 ## Product acceptance and policy
 
@@ -166,3 +166,55 @@ The Product Owner approved narrowly scoped security updates. Existing packages a
 A temporary official npm 12.2.3 invocation resolved npm 10's local peer-tree resolver crash; the global installer was not changed and no peer/security validation was disabled. A subsequent ordinary npm 10 clean install (`npm ci`) passed without peer errors. Full `npm audit` reports zero known vulnerabilities, including development dependencies. Remaining notices are ESLint's maintenance-status notice and a future Vite config-loader compatibility warning; neither is a vulnerability finding or failed check.
 
 Patched jsdom handles inline whitespace differently in accessible-name calculation. Five existing test cases needed selectors that accept the same labels with optional whitespace or the existing chart tooltip. Every record-identity, multiplicity, expected-count, print and CSV assertion remains in place. All 87 tests, lint, TypeScript and a database-free Next.js 16.5.3 production build passed after clean install. The PostgreSQL/PostgREST rehearsal was rerun against the final packages.
+
+
+## Completed Production release
+
+Production: https://deerwood-class-dashboard.vercel.app/ . Repository, Vercel project and Supabase reference remain unchanged. Application/security commit `8021589913630d5d4da264753cf08c0d9fcd94f3` was fast-forward merged and pushed to main. RPC migration `20261229014634_atomic_schedule_replacement.sql` is applied; live history matches the five repository versions. No migration-history repair was used.
+
+Deployment sequence: `dpl_FodVZQgzeCHGVDxVkD52pEEoe9tJ` reached READY with writes disabled. The deployed reader showed 203 public Fall records, Monday 56 and Cecil's expected unavailable-data state. A downloaded Fall Monday CSV contained 56 records and the compatible 13 columns. Production-only `SCHEDULE_WRITES_ENABLED=true` was then configured and the identical application commit redeployed as `dpl_5Qu5pW4nCNFiDAMpMYuN7KFbhDXt`, READY and assigned to the Production hostname. Existing administrator credentials were not changed. The unauthenticated upload endpoint returned 401. Development/Preview writes to Production remain blocked.
+
+Immediately before activation, every row in the four Production tables was compared to the verified pre-release backup and matched exactly. The workbook was reparsed with patched SheetJS and independently tested against source XML. SHA-256: `7e92f36e1205bb2bb20708f7332cf4729b05aac4d836f81ee289d87b72b17503`. Zero rejected/exact duplicate records; 93 TBA rooms; 36 missing-instructor warnings. No online or hybrid modality was inferred.
+
+Activation used the approved `replace_schedule` RPC under service_role in one transaction. An operator guard took the same global advisory lock and checked the prior Fall/audit state before invoking the RPC. Additional acceptance checks ran before COMMIT so any count, campus, activation or audit discrepancy would roll the whole transaction back. No intermediate unpublished Spring rows or separate default change was introduced.
+
+Completed import receipt: `45170529-7797-43eb-acac-9726601440d4`; Spring term ID `7df549be-4048-4b78-8f26-187a1d82e0e1`; database activation time `2026-12-29 02:01:17.950954 UTC`.
+
+| Campus | Production records |
+| --- | ---: |
+| Cecil | 70 |
+| Deerwood | 191 |
+| Downtown | 251 |
+| Kent | 221 |
+| Nassau | 76 |
+| North | 456 |
+| South | 353 |
+| All Campuses | 1618 |
+
+Distinct class numbers: **1407**. Spring is the only published/default term. Fall has **zero meeting rows** and is neither published nor default. Both original Fall import entries and all six original warnings were compared field-for-field to the backup and preserved exactly. Total audit counts are three imports and 42 warnings, including Spring's completed import and 36 warnings.
+
+### Production smoke-test evidence
+
+- Real browser selector: all seven campus totals and All Campuses matched both heading and rendered card counts. Displaying all 1618 cards confirms the deployed paginated reader retrieves beyond the API's 1000-row cap.
+- Independent ZIP/XML workbook reader compared **actual Production CSV downloads** for all eight campus selections, Deerwood Monday 48, Kent A Session Tuesday 58, All Monday 469, every ordinary filter combined to one record, and a combined zero-result search. Every one of the 13 compatible CSV fields and record multiplicity matched; exported data row counts equal displayed counts. No source workbook was added to Git.
+- Native Chrome print previews fully loaded exactly 48, 58 and 469 records, respectively, with campus, Spring term and named filters. The 469-record preview completed all 53 pages before counting. Print dialogs were cancelled; no physical printer job was submitted. Existing automated independent-source tests cover print-DOM identities for all campus and combined/zero scenarios.
+- Kent selection persisted after navigating to the bare Production URL; a Deerwood URL overrode the saved Kent preference and survived reload. Reset retained Kent and Spring while clearing all ordinary filters. The combined search empty state remained distinct from unavailable campus data.
+- At 390px mobile width there was no horizontal overflow, the campus control was 44px tall, selector and overview left margins both measured 12px, and the label used dark ink. The temporary viewport override was reset. Desktop, filter/chart selection, course/instructor/room combinations and branding remained operational.
+- Browser error logs were empty. Vercel error/fatal runtime log query for the active deployment over the release window returned no entries. No inference of indefinite monitoring coverage is made.
+- Final clean install, 87 tests, lint, TypeScript, production build and real PostgreSQL/PostgREST rehearsal passed; full dependency audit reported zero known vulnerabilities. The public application was left on Spring/Deerwood with ordinary filters cleared.
+
+### Recovery and future owner updates
+
+The encrypted, restore-verified pre-Spring application backup and its manifest remain in the private external backup folder documented above. Its decryption key remains separately protected outside Git. The SQL export route avoided resetting or retrieving the missing database password. The current source workbook remains in the ignored local data folder; retain it and each subsequently approved workbook for quick re-import recovery. Provider physical recovery points remain an additional fallback; no provider restore or paid backup feature was invoked.
+
+For a future semester or correction:
+
+1. Keep the currently approved workbook and confirm an appropriate recovery backup is available.
+2. Open `/admin` and sign in using the existing administrator password.
+3. Enter the semester name consistently (for example Spring 2027), choose the new workbook and review total records, campus totals, warnings and representative rows. Correct blocking errors before proceeding.
+4. Select the approval checkbox, then **Replace & activate schedule** once. This replaces meeting records rather than appending and makes that semester the active default. Campus preferences remain unchanged.
+5. Verify the success receipt and public campus totals; test a filtered CSV/print sample. If the request times out, inspect current data/import status before retrying. For a wrong approved file, re-upload the prior validated workbook through the same workflow.
+
+The protected Production import workflow remains enabled for owner-operated updates; no developer environment toggle is needed each semester. A typical clean workbook update is designed to take about five minutes, subject to review; an owner-operated Production timing trial has not been performed.
+
+No unrelated project was accessed or modified. No paid infrastructure, credential reset, repository/infrastructure rename, new feature or unrelated refactoring was introduced. Only the authorized Deerwood migration, release commits, Production deployment/configuration and Spring replacement/activation were performed.

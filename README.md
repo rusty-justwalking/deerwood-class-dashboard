@@ -2,9 +2,9 @@
 
 A responsive public schedule dashboard and single-administrator import workflow for FSCJ campuses and centers. This project is intentionally independent from FSCJ-Welcome / Signup Crew.
 
-## Version 1 capabilities
+## Current capabilities
 
-- Fall 2026 is generated from the completed `DWC-Fall-2026-Complete.xlsx` workbook (204 preserved rows; 203 on-campus rows in the public dashboard, including 12 ESOL classes).
+- Production serves Spring 2027: 1,618 schedule records across seven campuses, with 1,407 distinct class numbers. The Fall JSON remains only as a database-free local demo; historical Fall meeting rows have been replaced in Production.
 - Instant universal search plus combinable term, session, weekday, start-time, instructor, course, and room filters.
 - Weekday summary cards, start-time activity chart, chronological class cards, and instructor/room drill-downs.
 - Filter-aware print layout and CSV export.
@@ -97,3 +97,7 @@ Run `DEERWOOD_POSTGREST_BIN=/absolute/path/to/postgrest npm run test:db` for rea
 ## Release security dependencies
 
 The Spring release uses pinned security updates for the existing framework, React and test tools. SheetJS 0.20.3 is installed from the vendor's official versioned tarball because the npm registry release is stale; package-lock.json pins its integrity. Use `npm ci` for reproducible installation. See the release runbook for validation evidence.
+
+## Current Production release
+
+Spring 2027 is active at https://deerwood-class-dashboard.vercel.app/ . For future schedule changes, sign into `/admin`, upload and validate the complete workbook, review campus totals/warnings, then approve **Replace & activate schedule**. Keep the prior approved workbook and recovery backups. Same-semester corrections replace records rather than append; campus preferences survive the update. See the [completed release and recovery runbook](docs/SPRING-2027-RELEASE.md).
