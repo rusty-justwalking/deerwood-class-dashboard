@@ -14,11 +14,12 @@ const text = (value: unknown) => (value == null ? "" : String(value).trim());
 export function normalizeRoom(value: unknown): { raw: string; display: string; recognized: boolean } {
   const raw = text(value).toUpperCase();
   if (!raw) return { raw, display: "TBA", recognized: false };
+  if (raw === "TBA") return { raw, display: "TBA", recognized: true };
   if (raw === "ONLINE") return { raw, display: "Online", recognized: true };
   const match = raw.match(/^G701([A-Z]\d{4})0$/);
   return match
     ? { raw, display: match[1], recognized: true }
-    : { raw, display: raw, recognized: false };
+    : { raw, display: raw, recognized: /^[A-Z]\d{3}[A-Z]\d{4}[A-Z0-9]$/.test(raw) };
 }
 
 export function expandMeetingDays(value: unknown): { raw: string; days: Weekday[]; recognized: boolean } {
@@ -94,7 +95,7 @@ export function normalizeRow(row: RawScheduleRow, sourceRow: number, termId = "f
     courseCode: [subject, catalog].filter(Boolean).join(" "),
     title,
     classNumber,
-    enrollment: Number.isFinite(Number(row["Tot Enrl"])) ? Number(row["Tot Enrl"]) : null,
+    enrollment: row["Tot Enrl"] != null && text(row["Tot Enrl"]) !== "" && Number.isFinite(Number(row["Tot Enrl"])) ? Number(row["Tot Enrl"]) : null,
     locationRaw: text(row.Location),
     startDate: excelDateToIso(row["Start Date"]),
     endDate: excelDateToIso(row["End Date"]),

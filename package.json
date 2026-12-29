@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint .",
     "test": "vitest run",
-    "seed:generate": "tsx scripts/generate-seed.ts"
+    "seed:generate": "tsx scripts/generate-seed.ts",
+    "test:db": "node --require tsx/cjs scripts/test-database.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.55.0",

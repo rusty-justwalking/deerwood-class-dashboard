@@ -3,8 +3,8 @@ import "./globals.css";
 import "./fonts.css";
 
 export const metadata: Metadata = {
-  title: "Deerwood Class Dashboard",
-  description: "Find classes, instructors, times, and rooms at FSCJ Deerwood Center.",
+  title: "FSCJ Class Dashboard",
+  description: "Find classes, instructors, times, and rooms across FSCJ campuses and centers.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

@@ -59,3 +59,9 @@ describe("combined filters", () => {
     expect(monday.some((item) => item.meetingPatternRaw === "MW")).toBe(true);
   });
 });
+
+it('has Deerwood-only Fall data: 203 public records and no Cecil records', () => {
+  expect(new Set(sourceData.classes.map((item) => item.locationRaw))).toEqual(new Set(['DEERWOOD']));
+  expect(filterClasses(data.classes, { ...EMPTY_FILTERS, termId: 'fall-2026' }, 'deerwood')).toHaveLength(203);
+  expect(filterClasses(data.classes, { ...EMPTY_FILTERS, termId: 'fall-2026' }, 'cecil')).toHaveLength(0);
+});

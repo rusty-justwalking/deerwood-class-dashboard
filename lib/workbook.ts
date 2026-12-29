@@ -1,8 +1,9 @@
 import * as XLSX from "xlsx";
+import { validateSchedule } from "@/lib/import-validation";
 import { normalizeRows } from "@/lib/normalize";
 import type { RawScheduleRow } from "@/lib/types";
 
-export const REQUIRED_COLUMNS = ["Session", "Subject", "Catalog", "Descr", "Class Nbr", "Start Date", "End Date", "Facil ID", "Mtg_Start", "Mtg_End", "Class_Mtg", "First Name", "Last"];
+export const REQUIRED_COLUMNS = ["Location", "Session", "Subject", "Catalog", "Descr", "Class Nbr", "Start Date", "End Date", "Facil ID", "Mtg_Start", "Mtg_End", "Class_Mtg", "First Name", "Last"];
 
 export function parseWorkbook(data: ArrayBuffer, termId: string) {
   const workbook = XLSX.read(data, { type: "array", cellDates: false });
@@ -13,5 +14,8 @@ export function parseWorkbook(data: ArrayBuffer, termId: string) {
   const available = new Set(Object.keys(rows[0]));
   const missingColumns = REQUIRED_COLUMNS.filter((column) => !available.has(column));
   if (missingColumns.length) throw new Error(`Missing required columns: ${missingColumns.join(", ")}`);
-  return { sheetName, rowCount: rows.length, ...normalizeRows(rows, termId) };
+  const normalized = normalizeRows(rows, termId);
+  const errors = validateSchedule(normalized.classes);
+  if (errors.length) throw new Error(`Workbook validation failed (${errors.length} issues): ${errors.slice(0, 12).join(" ")}`);
+  return { sheetName, rowCount: rows.length, ...normalized };
 }
