@@ -1,6 +1,6 @@
 # Spring 2027 acceptance and release runbook
 
-Status: **Production release authorized and in progress**; backup verification passed and RPC migration applied. Spring activation remains pending the deployed-reader/Fall checks. This document supersedes retention, separate-publication, migration-history and readiness recommendations in the earlier Development and Functional Validation reports. Those reports retain the evidence from their respective phases.
+Status: **Production release authorized and resumed after security remediation**. Backup verification passed, RPC migration is applied, and final dependency audit/tests/build passed. Deployment and Spring activation are in progress. This document supersedes retention, separate-publication, migration-history and readiness recommendations in the earlier Development and Functional Validation reports. Those reports retain the evidence from their respective phases.
 
 ## Product acceptance and policy
 
@@ -144,3 +144,25 @@ All four application tables passed (204 records, two import entries, six warning
 Recovery package: `/Users/normangardner/Documents/Deerwood-Release-Backups/2026-12-29-spring-2027/deerwood-pre-spring.tar.enc`; private recovery key stored separately under `/Users/normangardner/Library/Application Support/DeerwoodRelease/keys/`. Directory mode 700 and file mode 600. The encrypted package passed byte-for-byte decryption round-trip verification. Its manifest records SHA-256, size, source capture time and verification results. Do not commit these files or key material.
 
 Production was rechecked against the verified snapshot before migration: all four tables were unchanged. RPC migration applied successfully through Supabase's migration API, which recorded actual version `20261229014634`; the local file was renamed to that version without changing SQL or repairing history. Direct catalog checks confirm SECURITY INVOKER, empty search_path, service_role-only execution and unchanged 204 records. All 87 tests, lint and TypeScript passed again.
+
+
+## Release stopped before main merge: dependency-security gate
+
+The tested release candidate was committed and pushed only to `development/spring-2027-campus-expansion` as `b144c61a8f2522d2425e9727f3cd9681001da11c`. GitHub then reported 88 default-branch alerts (11 critical, 29 high, 43 moderate, 5 low). This is the repository-wide GitHub summary, not a claim that all alerts are exploitable in this application.
+
+A read-only `npm audit --omit=dev --json` of the release's unchanged dependencies reports seven vulnerable installed production package entries: one critical, five high and one moderate. Direct packages include Next.js 16.0.7 and xlsx 0.18.5. Next's aggregate critical rating includes configuration-dependent findings; this app has no next/image, use-server actions or use-cache directives. Nevertheless, the maintainer's App Router server-component denial-of-service advisory explicitly covers this installed release and public endpoints, making this a release-relevant safety issue: https://github.com/vercel/next.js/security/advisories/GHSA-mwv6-3258-q52c . No exploitation was attempted.
+
+The installed Excel parser is also flagged for known prototype-pollution/ReDoS issues; its use is administrator-upload-only, so that exposure differs from the public Next.js endpoint. The current audit offers no npm-registry fix for xlsx. A supported vendor-distributed patch needs verification before selecting the smallest corrective dependency change. Do not run an automatic blanket audit fix or perform unrelated upgrades.
+
+Product Owner decision needed: authorize narrowly scoped security updates to existing vulnerable dependencies and their necessary lockfile/tooling companions, followed by the full workbook/output/database regression suite and resumption of the existing release authorization. No security dependency changes have been made.
+
+At this stop, a fresh read confirms Production still serves deployment `dpl_951j6uTTpWNqL2uFJh6mZLTPTr9J` / main commit `63b0ab36413e91a5b64dc022952656e54831d35d`; Fall 2026 remains published/default with 204 stored records. The only Production modification is the authorized, server-only RPC migration `20261229014634`, which changed no schedule rows. No main merge, Production deployment/configuration, Spring import or activation occurred. No paid infrastructure or unrelated project was accessed or changed. Backup verification is complete, not the remaining blocker.
+
+
+## Authorized security remediation completed
+
+The Product Owner approved narrowly scoped security updates. Existing packages are now pinned to Next.js/eslint-config-next 16.5.3, React/react-dom 19.2.9 and SheetJS 0.20.3 from its official versioned CDN (https://docs.sheetjs.com/docs/getting-started/installation/nodejs/). The lockfile records integrity. Vulnerable test/lint tools were patched to Vitest 4.1.12, jsdom 31.3.0, tsx 4.23.16 and ESLint 9.39.5, with compatible Node types 22.20.8; specifically flagged transitive packages were refreshed within permitted ranges. No new application library, feature, design or database change was introduced.
+
+A temporary official npm 12.2.3 invocation resolved npm 10's local peer-tree resolver crash; the global installer was not changed and no peer/security validation was disabled. A subsequent ordinary npm 10 clean install (`npm ci`) passed without peer errors. Full `npm audit` reports zero known vulnerabilities, including development dependencies. Remaining notices are ESLint's maintenance-status notice and a future Vite config-loader compatibility warning; neither is a vulnerability finding or failed check.
+
+Patched jsdom handles inline whitespace differently in accessible-name calculation. Five existing test cases needed selectors that accept the same labels with optional whitespace or the existing chart tooltip. Every record-identity, multiplicity, expected-count, print and CSV assertion remains in place. All 87 tests, lint, TypeScript and a database-free Next.js 16.5.3 production build passed after clean install. The PostgreSQL/PostgREST rehearsal was rerun against the final packages.

@@ -93,3 +93,7 @@ Imports parse the workbook on the server and require explicit approval. One `rep
 `SCHEDULE_WRITES_ENABLED` defaults to disabled. Development/Preview connections to the known Production database are rejected. Other remote Development databases require an explicitly configured `DEVELOPMENT_SUPABASE_PROJECT_REF`; localhost is supported. No production settings have been changed.
 
 Run `DEERWOOD_POSTGREST_BIN=/absolute/path/to/postgrest npm run test:db` for real PostgreSQL/PostgREST replacement, activation, pagination and backup/restore tests. It uses PostgreSQL 17 from Postgres.app by default, or a local binary directory supplied through `DEERWOOD_POSTGRES_BIN`. It creates and removes a disposable socket-only cluster and never uses Supabase credentials. The local workbook must be present for this rehearsal. Ordinary unit tests use synthetic workbooks; the additional real-workbook validation test is explicitly skipped if the ignored source is absent.
+
+## Release security dependencies
+
+The Spring release uses pinned security updates for the existing framework, React and test tools. SheetJS 0.20.3 is installed from the vendor's official versioned tarball because the npm registry release is stale; package-lock.json pins its integrity. Use `npm ci` for reproducible installation. See the release runbook for validation evidence.

@@ -41,7 +41,7 @@ it('works when storage is blocked and URL is invalid',()=>{
 it('scopes chart totals, room options, cards, and print context to campus',()=>{
  window.history.replaceState(null,'','/?campus=kent');render(<Dashboard data={data}/>);
  expect(screen.queryByText('NORTH composition')).toBeNull();expect(screen.getByText('KENT composition')).toBeTruthy();
- expect(screen.getByRole('button',{name:/Mon 1 schedule records/})).toBeTruthy();
+ expect(screen.getByRole('button',{name:/^Mon\s*1\s*schedule records$/})).toBeTruthy();
  expect(screen.getByRole('option',{name:'Kent · TBA'})).toBeTruthy();expect(screen.queryByRole('option',{name:'North · TBA'})).toBeNull();
  expect(screen.getByText(/Fall 2026 · Kent · 1 matching schedule record/)).toBeTruthy();
 });
@@ -77,8 +77,8 @@ it('distinguishes a filtered empty result from unavailable campus data',()=>{
 });
 it('uses FSCJ branding, preserves the tagline, and places campus before Weekly Overview',()=>{
  const view=render(<Dashboard data={data}/>);
- expect(screen.getByRole('link',{name:'FSCJ Class Dashboard'})).toBeTruthy();
- expect(screen.getByRole('heading',{name:'Find the right class, right now.'})).toBeTruthy();
+ expect(screen.getByRole('link',{name:/^FSCJ\s*Class Dashboard$/})).toBeTruthy();
+ expect(screen.getByRole('heading',{name:/^Find the right class,\s*right now\.$/})).toBeTruthy();
  expect(view.container.querySelector('.hero .eyebrow')?.textContent).toBe('FSCJ');
  expect(view.container.querySelector('.print-heading h1')?.textContent).toBe('FSCJ Class Dashboard');
  expect(view.container.querySelector('.campus-selector')?.nextElementSibling?.classList.contains('weekly-overview')).toBe(true);

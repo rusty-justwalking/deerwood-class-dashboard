@@ -92,7 +92,7 @@ describe.skipIf(!available)('independent Spring workbook → displayed / printed
   });
   it('Deerwood Monday chart selection: 48 records in every output',async()=>{
     render(<Dashboard data={data}/>);select('Term','spring-2027');
-    fireEvent.click(within(screen.getByRole('region',{name:'Classes by day'})).getByRole('button',{name:/Mon /}));
+    fireEvent.click(within(screen.getByRole('region',{name:'Classes by day'})).getByRole('button',{name:/^Mon\s*\d+\s*schedule records$/}));
     const expected=raw.filter(row=>at('DEERWOOD')(row)&&monday(row));expect(expected).toHaveLength(48);await verifyOutput(expected,'Deerwood');
     expect(printedHeading).toContain('Monday');
   });
@@ -103,12 +103,12 @@ describe.skipIf(!available)('independent Spring workbook → displayed / printed
   });
   it('All Campuses Monday chart selection: 469 records in every output',async()=>{
     window.history.replaceState(null,'','/?campus=all');render(<Dashboard data={data}/>);select('Term','spring-2027');
-    fireEvent.click(within(screen.getByRole('region',{name:'Classes by day'})).getByRole('button',{name:/Mon /}));
+    fireEvent.click(within(screen.getByRole('region',{name:'Classes by day'})).getByRole('button',{name:/^Mon\s*\d+\s*schedule records$/}));
     const expected=raw.filter(row=>physical(row)&&monday(row));expect(expected).toHaveLength(469);await verifyOutput(expected,'All Campuses');
   });
   it('all filters plus start-time chart selection select one specific source record',async()=>{
     window.history.replaceState(null,'','/?campus=kent');render(<Dashboard data={data}/>);select('Term','spring-2027');select('Session','A Session');select('Day','Tuesday');
-    fireEvent.click(within(screen.getByRole('region',{name:'Classes by start time'})).getByRole('button',{name:/ 7\s+AM$/}));
+    fireEvent.click(within(screen.getByRole('region',{name:'Classes by start time'})).getByTitle(/records start at 7:00 AM$/));
     select('Instructor','Ryan Sessions');select('Course','BSC 2010C');select('Room','KENT|C505E02140');fireEvent.change(screen.getByLabelText('Search classes'),{target:{value:'3429'}});
     const expected=raw.filter(row=>at('KENT')(row)&&aTuesday(row)&&text(row,'Mtg_Start')==='07.00.am'&&text(row,'First Name')==='Ryan'&&text(row,'Last')==='Sessions'&&text(row,'Subject')==='BSC'&&text(row,'Catalog')==='2010C'&&text(row,'Facil ID')==='C505E02140'&&text(row,'Class Nbr')==='3429');
     expect(expected).toHaveLength(1);await verifyOutput(expected,'Kent');
