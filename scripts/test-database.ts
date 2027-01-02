@@ -10,6 +10,7 @@ import { createClient } from "@supabase/supabase-js";
 import { fetchAllRows } from "../lib/pagination";
 import { getScheduleData } from "../lib/data";
 import { dbClass } from "../lib/schedule-write";
+import expectedRooms from "../lib/fixtures/spring-2027-room-mapping.json";
 
 // Disposable, socket-only PostgreSQL. No environment credentials or hosted targets are used.
 const bin = process.env.DEERWOOD_POSTGRES_BIN ?? "/Applications/Postgres.app/Contents/Versions/17/bin";
@@ -99,6 +100,9 @@ try {
   if(countAfterFailure.count!==1618) throw new Error("API failure destroyed current schedule");
   const {data:receipt,error:activationError}=await client.rpc("replace_schedule",payload);
   if(activationError||receipt?.active!==true) throw new Error("Approved API replacement failed");
+  // Simulate pre-enhancement stored displays in this disposable database only.
+  run("psql", psql, "update public.schedule_classes set room_display=room_raw where location_raw<>'DEERWOOD' and room_raw<>'TBA';");
+  const beforeRoomRead = run("psql", [...psql,"-t","-A"], auditQuery).trim();
   // Exercise the actual application loader; route only its local /rest/v1 prefix to PostgREST.
   globalThis.fetch=localFetch;
   process.env.NEXT_PUBLIC_SUPABASE_URL="http://127.0.0.1:3115";
@@ -107,6 +111,9 @@ try {
   if(schedule.classes.length!==1618||schedule.terms.length!==1||schedule.terms[0].slug!=="spring-2027"||!schedule.terms[0].isDefault) throw new Error("Application reader returned an incomplete or old schedule");
   const expectedCampus={CECIL:70,DEERWOOD:191,DOWNTOWN:251,KENT:221,NASSAU:76,NORTH:456,SOUTH:353};
   for(const [campus,count] of Object.entries(expectedCampus)) if(schedule.classes.filter(c=>c.locationRaw===campus).length!==count) throw new Error("API campus total mismatch");
+  for (const item of schedule.classes) if (item.roomDisplay !== expectedRooms[item.roomRaw as keyof typeof expectedRooms]) throw new Error("Existing stored room did not translate correctly");
+  if (beforeRoomRead !== run("psql", [...psql,"-t","-A"], auditQuery).trim()) throw new Error("Room read modified stored schedule or audit records");
+  console.log("PASS: all 1618 legacy stored room displays translated on read; database rows/raw identifiers/audit unchanged; no backfill or reimport required.");
   console.log("PASS: real PostgREST API cap 1000, server-only RPC, failed replacement recovery, approved activation, same-term replacement, application loader 1618 records / all campus totals / one active default.");
 } finally {
   globalThis.fetch=originalFetch;

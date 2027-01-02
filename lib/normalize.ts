@@ -11,15 +11,32 @@ const DAY_MAP: Record<string, Weekday> = {
 
 const text = (value: unknown) => (value == null ? "" : String(value).trim());
 
+// Reviewed FSCJ prefixes; see docs/FACILITY-ROOM-MAPPING.md before changing rules.
+const ROOM_FACILITY_PREFIXES = new Set([
+  "A306", "A308", "A309", "A312", // Downtown (including current A312/ATC facilities)
+  "B201", "B203", "B207", // North
+  "C501", "C502", "C503", "C504", "C505", // Kent
+  "D101", "D102", "D103", "D104", "D105", "D107", "D118", "D121", "D124", "D132", // South
+  "F029", "F030", // Nassau
+  "G701", // Deerwood
+  "H008", "H009", "H014", "H801", "H905", // Cecil
+]);
+
 export function normalizeRoom(value: unknown): { raw: string; display: string; recognized: boolean } {
+  // Preserve the existing trimmed/uppercase raw-identifier convention on import.
   const raw = text(value).toUpperCase();
   if (!raw) return { raw, display: "TBA", recognized: false };
   if (raw === "TBA") return { raw, display: "TBA", recognized: true };
   if (raw === "ONLINE") return { raw, display: "Online", recognized: true };
-  const match = raw.match(/^G701([A-Z]\d{4})0$/);
-  return match
-    ? { raw, display: match[1], recognized: true }
-    : { raw, display: raw, recognized: /^[A-Z]\d{3}[A-Z]\d{4}[A-Z0-9]$/.test(raw) };
+  const match = raw.match(/^([A-Z]\d{3})([A-Z])(\d{4})(0|[A-Z])$/);
+  if (!match || !ROOM_FACILITY_PREFIXES.has(match[1]) || /^0+$/.test(match[3])) {
+    return { raw, display: raw, recognized: false };
+  }
+  // Only the final slot's literal zero is padding. Numeric zeros before a
+  // letter suffix (D0300A -> D300A) remain meaningful and must not be stripped.
+  const number = match[3].replace(/^0+(?=\d)/, "");
+  const suffix = match[4] === "0" ? "" : match[4];
+  return { raw, display: `${match[2]}${number}${suffix}`, recognized: true };
 }
 
 export function expandMeetingDays(value: unknown): { raw: string; days: Weekday[]; recognized: boolean } {

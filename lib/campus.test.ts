@@ -24,5 +24,5 @@ describe('campus rules', () => {
     expect(isOnCampusClass(physical)).toBe(true); expect(isOnCampusClass(online)).toBe(false);
     expect(isOnCampusClass({...physical,locationRaw:' online '})).toBe(false);
   });
-  it.each([['G701F16050','F1605'],['C502B0209A','C502B0209A'],['A308C0106E','A308C0106E'],['TBA','TBA']])('preserves facility %s', (raw,display)=>expect(normalizeRoom(raw)).toEqual({raw,display,recognized:true}));
+  it.each([['G701F16050','F1605'],['C502B0209A','B209A'],['A308C0106E','C106E'],['TBA','TBA']])('preserves raw facility %s and formats its room', (raw,display)=>expect(normalizeRoom(raw)).toEqual({raw,display,recognized:true}));
 });

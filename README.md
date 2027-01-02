@@ -101,3 +101,7 @@ The Spring release uses pinned security updates for the existing framework, Reac
 ## Current Production release
 
 Spring 2027 is active at https://deerwood-class-dashboard.vercel.app/ . For future schedule changes, sign into `/admin`, upload and validate the complete workbook, review campus totals/warnings, then approve **Replace & activate schedule**. Keep the prior approved workbook and recovery backups. Same-semester corrections replace records rather than append; campus preferences survive the update. See the [completed release and recovery runbook](docs/SPRING-2027-RELEASE.md).
+
+## Facility and room display mapping
+
+See [facility/room mapping](docs/FACILITY-ROOM-MAPPING.md) for the reviewed campus prefixes, suffix and padding rules, exceptions, validation status and future-template requirements. `normalizeRoom` in `lib/normalize.ts` is the shared translator. Existing schedules receive readable rooms at the public-data read boundary, so no reimport, schema change or Production data update is required; raw facility identifiers and campus/room identities remain intact. The Product Owner has accepted this mapping standard for Production; individual-campus confirmation remains ongoing.

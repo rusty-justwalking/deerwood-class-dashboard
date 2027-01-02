@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import * as XLSX from 'xlsx';
 import seed from '../data/fall-2026.json';
+import expectedRooms from '../lib/fixtures/spring-2027-room-mapping.json';
 import { parseWorkbook } from '../lib/workbook';
 import type { ScheduleData } from '../lib/types';
 import { Dashboard } from './dashboard';
@@ -31,7 +32,11 @@ const at = (location: string) => (row: Source) => physical(row) && (location ===
 const monday = (row: Source) => text(row,'Class_Mtg').includes('M');
 const aTuesday = (row: Source) => ['1','A','A7','A12'].includes(text(row,'Session')) && text(row,'Class_Mtg').includes('T');
 function time(value: string) { const [hour, minute, meridiem]=value.split('.');return `${Number(hour)}:${minute} ${meridiem.toUpperCase()}`; }
-const room = (row: Source) => /^G701[A-Z]\d{4}0$/.test(text(row,'Facil ID')) ? text(row,'Facil ID').slice(4,-1) : text(row,'Facil ID');
+const room = (row: Source) => {
+  const raw = text(row,'Facil ID');
+  if (!(raw in expectedRooms)) throw new Error(`Facility missing from independently audited fixture: ${raw}`);
+  return expectedRooms[raw as keyof typeof expectedRooms];
+};
 const sourceKey = (row: Source) => [text(row,'Class Nbr'), text(row,'Class_Mtg'), [text(row,'First Name'),text(row,'Last')].filter(Boolean).join(' ') || 'Staff TBA',time(text(row,'Mtg_Start')),time(text(row,'Mtg_End')),room(row),`${text(row,'Subject')} ${text(row,'Catalog')}`,text(row,'Descr')].join('|');
 function viewKeys(root: ParentNode) {
   return [...root.querySelectorAll('.result-list .class-card')].map(card => {
@@ -112,7 +117,7 @@ describe.skipIf(!available)('independent Spring workbook → displayed / printed
     select('Instructor','Ryan Sessions');select('Course','BSC 2010C');select('Room','KENT|C505E02140');fireEvent.change(screen.getByLabelText('Search classes'),{target:{value:'3429'}});
     const expected=raw.filter(row=>at('KENT')(row)&&aTuesday(row)&&text(row,'Mtg_Start')==='07.00.am'&&text(row,'First Name')==='Ryan'&&text(row,'Last')==='Sessions'&&text(row,'Subject')==='BSC'&&text(row,'Catalog')==='2010C'&&text(row,'Facil ID')==='C505E02140'&&text(row,'Class Nbr')==='3429');
     expect(expected).toHaveLength(1);await verifyOutput(expected,'Kent');
-    for(const filter of ['Start time: 7:00 AM','Instructor: Ryan Sessions','Course: BSC 2010C','Room: Kent · C505E02140','Text search: 3429']) expect(printedHeading).toContain(filter);
+    for(const filter of ['Start time: 7:00 AM','Instructor: Ryan Sessions','Course: BSC 2010C','Room: Kent · E214','Text search: 3429']) expect(printedHeading).toContain(filter);
   });
   it('combined filters and no-match search yield zero data rows and no printed records',async()=>{
     window.history.replaceState(null,'','/?campus=kent');render(<Dashboard data={data}/>);select('Term','spring-2027');select('Session','A Session');select('Day','Tuesday');fireEvent.change(screen.getByLabelText('Search classes'),{target:{value:'__fscj_no_matching_record__'}});
