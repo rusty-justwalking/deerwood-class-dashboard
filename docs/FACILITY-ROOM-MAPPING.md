@@ -1,6 +1,6 @@
 # FSCJ facility and room mapping
 
-Status: initial translation standard approved by the Product Owner following Pete Snell's review. Independently checked against the complete supplied Spring 2027 workbook. Individual-campus confirmation remains outstanding. The Product Owner has accepted the local implementation and authorized its application-only Production release. No database/schema modification or schedule reimport is part of this release.
+Status: initial translation standard approved by the Product Owner following Pete Snell's review. Independently checked against the complete supplied Spring 2027 workbook. Individual-campus confirmation remains outstanding. The Product Owner accepted the implementation and authorized its application-only Production release. The mapping is now live in Production. No database/schema modification or schedule reimport was performed.
 
 ## One translation function, original identifiers retained
 
@@ -163,3 +163,18 @@ The Product Owner accepted the room display enhancement and explicitly authorize
 Release preflight reconfirmed `rusty-justwalking/deerwood-class-dashboard`, Vercel `deerwood-class-dashboard` and Supabase `mwjppmmhsddaixqkoyxc`. Production has 1618 Spring records and 1407 distinct class numbers, with all seven expected campus totals and Spring as the published/default term. Before/after application-table fingerprints are used to confirm that this application-only release leaves stored schedules, term flags, import history and warnings untouched. No migration, backfill, import, credential/configuration change or paid infrastructure is required.
 
 The previously accepted Spring deployment (`15e3f23`, `dpl_4TTJKLoFUALnXnwjFvJaGZD8MEbJ`) is a paginated-reader rollback candidate if needed; do not revert to the original pre-pagination application.
+
+## Completed Production release
+
+Application commit: `068447b5ee196609e9177357e54707a187713590`. Vercel deployment `dpl_6fTnU3t9zeoQSBcZxEVNAt7H5M2m` reached READY and was assigned to https://deerwood-class-dashboard.vercel.app/ . The approved feature branch was fast-forward merged into main; infrastructure identifiers and configuration were unchanged.
+
+Validation completed:
+
+- All 114 automated tests across 13 files passed, along with lint, TypeScript and the Production build. The disposable PostgreSQL/PostgREST rehearsal passed, including pagination, atomic replacement/recovery and legacy stored-room read compatibility.
+- The live browser showed all seven expected campus totals and 1618 All Campuses cards. Kent `B220` and raw `C502B02200` searches each returned the same six records with readable B220 labels.
+- An actual Production All Campuses CSV download contained 1618 data rows. All 13 columns and record multiplicities matched the independent source-workbook XML reader plus the audited mapping fixture. The Facility column retained original identifiers; the Room column used readable rooms. The print report identified Spring 2027, All Campuses, 1618 records and no active ordinary filters; automated print tests cover filtered identities and room labels.
+- Before/after comparisons of every row in academic_terms, schedule_classes, schedule_imports and import_warnings were identical. Production remains at 1618 schedule records and 1407 distinct classes; Spring 2027 remains published/default. No schedule records, raw facility identifiers or audit entries were modified.
+- The mapping covers 1525 encoded-room records and preserves 93 TBA records. Of the encoded rooms, 1334 displays are newly shortened and all 191 Deerwood displays remain unchanged. Alphabetic suffixes and campus-specific room identities remain intact.
+- Browser error logs were empty. The scoped Vercel error/fatal runtime query for the release deployment returned no entries during the verification window.
+
+This is an application-only presentation release. If an application rollback becomes necessary, use the previous paginated application commit `15e3f23f5795d89f36498169684301962540f6e9`; do not roll back to an unpaginated reader. No database restoration is needed to reverse this room-display change. Individual-campus confirmation remains outstanding; corrections should follow the rule/test procedure above.

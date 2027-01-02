@@ -218,3 +218,9 @@ For a future semester or correction:
 The protected Production import workflow remains enabled for owner-operated updates; no developer environment toggle is needed each semester. A typical clean workbook update is designed to take about five minutes, subject to review; an owner-operated Production timing trial has not been performed.
 
 No unrelated project was accessed or modified. No paid infrastructure, credential reset, repository/infrastructure rename, new feature or unrelated refactoring was introduced. Only the authorized Deerwood migration, release commits, Production deployment/configuration and Spring replacement/activation were performed.
+
+## Follow-up: campus room translation released
+
+The Product Owner approved the focused application-only room translation enhancement. Application commit `068447b5ee196609e9177357e54707a187713590` is deployed to Production (Vercel `dpl_6fTnU3t9zeoQSBcZxEVNAt7H5M2m`, READY). See [FACILITY-ROOM-MAPPING.md](FACILITY-ROOM-MAPPING.md) for the centralized function, all known prefixes, suffix/padding rules, exceptions, campus examples and completed release evidence.
+
+All 114 tests, lint, TypeScript, Production build and isolated database rehearsal passed. Live campus/card totals and an independently compared 1618-row Production CSV passed. Before/after full-row fingerprints for all four application tables were unchanged: this follow-up required no schema migration, reimport, database write or configuration change. Spring 2027 remains published/default with 1618 schedule records and 1407 distinct classes. Original facility identifiers and import audit history remain intact.
